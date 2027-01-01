@@ -107,6 +107,32 @@
         </div>
         <span id="todayCigCount" class="text-4xl font-extrabold leading-none">0</span>
       </button>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button id="logBigBiscuitBtn" type="button" class="tap-btn flex flex-col items-center justify-between rounded-3xl p-4 bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-lg shadow-teal-900/15 min-h-[144px]">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-100">Big Biscuit</span>
+            <span class="text-[11px] font-semibold bg-white/20 px-2 py-0.5 rounded-full">+1 · ₹10</span>
+          </div>
+          <div class="my-1 flex flex-col items-center">
+            <span class="text-3xl leading-none mb-1.5" aria-hidden="true">🦴</span>
+            <span id="todayBigBiscuitCount" class="text-3xl font-extrabold leading-none">0</span>
+          </div>
+          <span id="lastBigBiscuitTime" class="text-[11px] font-medium text-teal-100 truncate max-w-full">Tap to log today</span>
+        </button>
+
+        <button id="logSmallBiscuitBtn" type="button" class="tap-btn flex flex-col items-center justify-between rounded-3xl p-4 bg-gradient-to-br from-teal-400 to-teal-600 text-white shadow-lg shadow-teal-900/15 min-h-[144px]">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-50">Small Biscuit</span>
+            <span class="text-[11px] font-semibold bg-white/20 px-2 py-0.5 rounded-full">+1 · ₹5</span>
+          </div>
+          <div class="my-1 flex flex-col items-center">
+            <span class="text-3xl leading-none mb-1.5" aria-hidden="true">🍪</span>
+            <span id="todaySmallBiscuitCount" class="text-3xl font-extrabold leading-none">0</span>
+          </div>
+          <span id="lastSmallBiscuitTime" class="text-[11px] font-medium text-teal-50 truncate max-w-full">Tap to log today</span>
+        </button>
+      </div>
     </section>
 
     <!-- Date Range Filter Pills -->
@@ -138,7 +164,7 @@
 
     <!-- Summary KPIs for Selected Filter -->
     <section class="space-y-3 mb-4">
-      <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm flex items-center justify-between">
+      <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm flex items-center justify-between gap-2">
         <div>
           <div class="flex items-center gap-2 mb-1">
             <span class="text-xs font-semibold text-stone-500">Total Spent</span>
@@ -148,7 +174,7 @@
         </div>
         <div class="text-right">
           <p id="statCostAvg" class="text-xs font-semibold text-stone-600">Today's total</p>
-          <p id="statCostBreakdown" class="text-[11px] text-stone-400 mt-1">Tea ₹0 · Cig ₹0</p>
+          <p id="statCostBreakdown" class="text-[11px] text-stone-400 mt-1">Tea ₹0 · Cig ₹0 · Bisc ₹0</p>
         </div>
       </div>
 
@@ -171,16 +197,29 @@
           <p id="statCigAvg" class="text-xs text-stone-500 mt-1">₹0 total</p>
         </div>
       </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-xs font-semibold text-stone-500">Dog Biscuits</span>
+            <span id="rangeLabelBiscuit" class="text-[11px] font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">Today</span>
+          </div>
+          <p id="statBiscuitAvg" class="text-xs text-stone-500">0 big · 0 small · ₹0</p>
+        </div>
+        <p id="statBiscuitTotal" class="text-3xl font-extrabold text-stone-900">0</p>
+      </div>
     </section>
 
     <!-- Chart Card -->
     <section class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm mb-4">
-      <div class="flex items-center justify-between mb-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 id="chartTitle" class="text-sm font-bold text-stone-800">Activity by Time of Day (Today)</h2>
-        <div class="flex items-center gap-2.5 text-[11px] font-semibold text-stone-500">
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-700 inline-block"></span>Full</span>
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>Single</span>
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-stone-700 inline-block"></span>Cig</span>
+        <div class="flex flex-wrap items-center gap-2 text-[10px] font-semibold text-stone-500">
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-700 inline-block"></span>Full</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-400 inline-block"></span>Single</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-stone-700 inline-block"></span>Cig</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-teal-700 inline-block"></span>Big</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-teal-300 inline-block"></span>Small</span>
         </div>
       </div>
       <div class="relative h-52 w-full">
@@ -194,8 +233,8 @@
         <button id="tabDailyBtn" type="button" class="py-3 text-xs font-bold text-center border-b-2 border-amber-600 text-amber-700 bg-amber-50/40 transition">Daily Breakdown</button>
         <button id="tabLogBtn" type="button" class="py-3 text-xs font-bold text-center border-b-2 border-transparent text-stone-500 hover:text-stone-700 transition">Time Log</button>
       </div>
-      <div id="dailyListContainer" class="divide-y divide-stone-100 max-h-80 overflow-y-auto"><div class="p-8 text-center text-xs text-stone-400">No entries recorded for this period yet.<br>Tap Full Tea, Single Tea, or Cigarette above to log one.</div></div>
-      <div id="timeLogContainer" class="hidden divide-y divide-stone-100 max-h-80 overflow-y-auto"><div class="p-8 text-center text-xs text-stone-400">No entries recorded for this period yet.<br>Tap Full Tea, Single Tea, or Cigarette above to log one.</div></div>
+      <div id="dailyListContainer" class="divide-y divide-stone-100 max-h-80 overflow-y-auto"><div class="p-8 text-center text-xs text-stone-400">No entries recorded for this period yet.<br>Tap any button above to log one.</div></div>
+      <div id="timeLogContainer" class="hidden divide-y divide-stone-100 max-h-80 overflow-y-auto"><div class="p-8 text-center text-xs text-stone-400">No entries recorded for this period yet.<br>Tap any button above to log one.</div></div>
     </section>
   </div>
 
@@ -252,7 +291,9 @@
       const ITEMS = {
         full_tea: { label: 'Full Tea', short: 'Full', emoji: '☕', price: 18, countId: 'todayFullTeaCount', lastId: 'lastFullTeaTime' },
         single_tea: { label: 'Single Tea', short: 'Single', emoji: '🍵', price: 14, countId: 'todaySingleTeaCount', lastId: 'lastSingleTeaTime' },
-        cig: { label: 'Cigarette', short: 'Cig', emoji: '🚬', price: 20, countId: 'todayCigCount', lastId: 'lastCigTime' }
+        cig: { label: 'Cigarette', short: 'Cig', emoji: '🚬', price: 20, countId: 'todayCigCount', lastId: 'lastCigTime' },
+        big_biscuit: { label: 'Big Biscuit', short: 'Big', emoji: '🦴', price: 10, countId: 'todayBigBiscuitCount', lastId: 'lastBigBiscuitTime' },
+        small_biscuit: { label: 'Small Biscuit', short: 'Small', emoji: '🍪', price: 5, countId: 'todaySmallBiscuitCount', lastId: 'lastSmallBiscuitTime' }
       };
       let logs = [];
       let activeFilter = 'today';
@@ -264,7 +305,7 @@
 
       function normalizeType(type) {
         if (type === 'tea') return 'full_tea';
-        if (type === 'full_tea' || type === 'single_tea' || type === 'cig') return type;
+        if (type && ITEMS[type]) return type;
         return null;
       }
 
@@ -440,7 +481,7 @@
           weekday: 'long', month: 'long', day: 'numeric'
         });
 
-        ['full_tea', 'single_tea', 'cig'].forEach(key => {
+        Object.keys(ITEMS).forEach(key => {
           const item = ITEMS[key];
           const entries = logs.filter(e => e.type === key && toLocalDateKey(new Date(e.ts)) === todayKey);
           document.getElementById(item.countId).textContent = entries.length;
@@ -501,6 +542,8 @@
         let fullTeaSeries = [];
         let singleTeaSeries = [];
         let cigSeries = [];
+        let bigBiscuitSeries = [];
+        let smallBiscuitSeries = [];
 
         if (range.isSingleDay) {
           titleEl.textContent = 'Activity by Time of Day (' + range.label + ')';
@@ -516,12 +559,16 @@
           fullTeaSeries = buckets.map(() => 0);
           singleTeaSeries = buckets.map(() => 0);
           cigSeries = buckets.map(() => 0);
+          bigBiscuitSeries = buckets.map(() => 0);
+          smallBiscuitSeries = buckets.map(() => 0);
           filtered.forEach(e => {
             const hr = new Date(e.ts).getHours();
             const idx = Math.floor(hr / 4);
             if (e.type === 'full_tea') fullTeaSeries[idx]++;
             else if (e.type === 'single_tea') singleTeaSeries[idx]++;
             else if (e.type === 'cig') cigSeries[idx]++;
+            else if (e.type === 'big_biscuit') bigBiscuitSeries[idx]++;
+            else if (e.type === 'small_biscuit') smallBiscuitSeries[idx]++;
           });
         } else {
           titleEl.textContent = 'Daily Trend (' + range.label + ')';
@@ -537,7 +584,7 @@
           for (let i = 0; i < maxBars; i++) {
             const k = toLocalDateKey(cursor);
             keys.push(k);
-            byDay[k] = { full_tea: 0, single_tea: 0, cig: 0 };
+            byDay[k] = { full_tea: 0, single_tea: 0, cig: 0, big_biscuit: 0, small_biscuit: 0 };
             cursor.setDate(cursor.getDate() + 1);
           }
 
@@ -557,6 +604,8 @@
           fullTeaSeries = keys.map(k => byDay[k].full_tea);
           singleTeaSeries = keys.map(k => byDay[k].single_tea);
           cigSeries = keys.map(k => byDay[k].cig);
+          bigBiscuitSeries = keys.map(k => byDay[k].big_biscuit);
+          smallBiscuitSeries = keys.map(k => byDay[k].small_biscuit);
         }
 
         if (trendChart) {
@@ -573,7 +622,7 @@
                 data: fullTeaSeries,
                 backgroundColor: '#b45309',
                 borderRadius: 4,
-                maxBarThickness: 22,
+                maxBarThickness: 18,
                 stack: 'tea'
               },
               {
@@ -581,7 +630,7 @@
                 data: singleTeaSeries,
                 backgroundColor: '#fbbf24',
                 borderRadius: 4,
-                maxBarThickness: 22,
+                maxBarThickness: 18,
                 stack: 'tea'
               },
               {
@@ -589,8 +638,24 @@
                 data: cigSeries,
                 backgroundColor: '#44403c',
                 borderRadius: 4,
-                maxBarThickness: 22,
+                maxBarThickness: 18,
                 stack: 'cig'
+              },
+              {
+                label: 'Big Biscuit (₹10)',
+                data: bigBiscuitSeries,
+                backgroundColor: '#0f766e',
+                borderRadius: 4,
+                maxBarThickness: 18,
+                stack: 'biscuit'
+              },
+              {
+                label: 'Small Biscuit (₹5)',
+                data: smallBiscuitSeries,
+                backgroundColor: '#5eead4',
+                borderRadius: 4,
+                maxBarThickness: 18,
+                stack: 'biscuit'
               }
             ]
           },
@@ -639,7 +704,7 @@
         const logBox = document.getElementById('timeLogContainer');
 
         if (filtered.length === 0) {
-          const emptyHtml = '<div class="p-8 text-center text-xs text-stone-400">No entries recorded for this period yet.<br>Tap Full Tea, Single Tea, or Cigarette above to log one.</div>';
+          const emptyHtml = '<div class="p-8 text-center text-xs text-stone-400">No entries recorded for this period yet.<br>Tap any button above to log one.</div>';
           dailyBox.innerHTML = emptyHtml;
           logBox.innerHTML = emptyHtml;
           return;
@@ -649,25 +714,31 @@
         const grouped = {};
         filtered.forEach(e => {
           const k = toLocalDateKey(new Date(e.ts));
-          if (!grouped[k]) grouped[k] = { full_tea: 0, single_tea: 0, cig: 0 };
+          if (!grouped[k]) grouped[k] = { full_tea: 0, single_tea: 0, cig: 0, big_biscuit: 0, small_biscuit: 0 };
           grouped[k][e.type]++;
         });
 
         const sortedDays = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
         dailyBox.innerHTML = sortedDays.map(k => {
           const g = grouped[k];
-          const dayCount = g.full_tea + g.single_tea + g.cig;
-          const dayCost = g.full_tea * ITEMS.full_tea.price + g.single_tea * ITEMS.single_tea.price + g.cig * ITEMS.cig.price;
+          const dayCount = g.full_tea + g.single_tea + g.cig + g.big_biscuit + g.small_biscuit;
+          const dayCost = g.full_tea * ITEMS.full_tea.price +
+            g.single_tea * ITEMS.single_tea.price +
+            g.cig * ITEMS.cig.price +
+            g.big_biscuit * ITEMS.big_biscuit.price +
+            g.small_biscuit * ITEMS.small_biscuit.price;
           return `
-            <div class="flex items-center justify-between px-4 py-3 hover:bg-stone-50/60">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-stone-50/60">
               <div>
                 <p class="text-xs font-bold text-stone-800">${formatDateDisplay(k)}</p>
                 <p class="text-[11px] text-stone-500 font-medium">${dayCount} item${dayCount === 1 ? '' : 's'} · <span class="text-emerald-700 font-bold">${formatRupees(dayCost)}</span></p>
               </div>
-              <div class="flex items-center gap-1.5">
-                <span class="inline-flex items-center gap-0.5 px-2 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold" title="Full Tea">☕ ${g.full_tea}</span>
-                <span class="inline-flex items-center gap-0.5 px-2 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-bold" title="Single Tea">🍵 ${g.single_tea}</span>
-                <span class="inline-flex items-center gap-0.5 px-2 py-1 rounded-full bg-stone-100 text-stone-800 text-[11px] font-bold" title="Cigarette">🚬 ${g.cig}</span>
+              <div class="flex flex-wrap items-center gap-1">
+                <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold" title="Full Tea">☕ ${g.full_tea}</span>
+                <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold" title="Single Tea">🍵 ${g.single_tea}</span>
+                <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-stone-100 text-stone-800 text-[10px] font-bold" title="Cigarette">🚬 ${g.cig}</span>
+                <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 text-[10px] font-bold" title="Big Biscuit">🦴 ${g.big_biscuit}</span>
+                <span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-bold" title="Small Biscuit">🍪 ${g.small_biscuit}</span>
               </div>
             </div>
           `;
@@ -678,7 +749,11 @@
         logBox.innerHTML = sortedLogs.map(e => {
           const dKey = toLocalDateKey(new Date(e.ts));
           const item = ITEMS[e.type];
-          const bgClass = e.type === 'full_tea' ? 'bg-amber-100' : (e.type === 'single_tea' ? 'bg-amber-50' : 'bg-stone-200');
+          let bgClass = 'bg-stone-200';
+          if (e.type === 'full_tea') bgClass = 'bg-amber-100';
+          else if (e.type === 'single_tea') bgClass = 'bg-amber-50';
+          else if (e.type === 'big_biscuit') bgClass = 'bg-teal-100';
+          else if (e.type === 'small_biscuit') bgClass = 'bg-teal-50';
           return `
             <div class="flex items-center justify-between px-4 py-2.5 hover:bg-stone-50/60">
               <div class="flex items-center gap-3">
@@ -714,21 +789,27 @@
         const singleTeaCount = filtered.filter(e => e.type === 'single_tea').length;
         const teaTotal = fullTeaCount + singleTeaCount;
         const cigTotal = filtered.filter(e => e.type === 'cig').length;
+        const bigBiscuitCount = filtered.filter(e => e.type === 'big_biscuit').length;
+        const smallBiscuitCount = filtered.filter(e => e.type === 'small_biscuit').length;
+        const biscuitTotal = bigBiscuitCount + smallBiscuitCount;
 
         const teaCost = fullTeaCount * ITEMS.full_tea.price + singleTeaCount * ITEMS.single_tea.price;
         const cigCost = cigTotal * ITEMS.cig.price;
-        const totalCost = teaCost + cigCost;
+        const biscuitCost = bigBiscuitCount * ITEMS.big_biscuit.price + smallBiscuitCount * ITEMS.small_biscuit.price;
+        const totalCost = teaCost + cigCost + biscuitCost;
         const costAvg = range.days > 0 ? (totalCost / range.days) : 0;
 
         document.getElementById('rangeLabelSpent').textContent = range.label;
         document.getElementById('rangeLabelTea').textContent = range.label;
         document.getElementById('rangeLabelCig').textContent = range.label;
+        document.getElementById('rangeLabelBiscuit').textContent = range.label;
 
         document.getElementById('statTotalCost').textContent = formatRupees(totalCost);
         document.getElementById('statCostAvg').textContent = range.isSingleDay
           ? (range.label === 'Today' ? "Today's total" : 'Total on ' + range.label)
           : formatRupees(costAvg) + ' / day avg';
-        document.getElementById('statCostBreakdown').textContent = 'Tea ' + formatRupees(teaCost) + ' · Cig ' + formatRupees(cigCost);
+        document.getElementById('statCostBreakdown').textContent =
+          'Tea ' + formatRupees(teaCost) + ' · Cig ' + formatRupees(cigCost) + ' · Bisc ' + formatRupees(biscuitCost);
 
         document.getElementById('statTeaTotal').textContent = teaTotal;
         document.getElementById('statTeaAvg').textContent = fullTeaCount + ' full · ' + singleTeaCount + ' single';
@@ -738,6 +819,10 @@
         document.getElementById('statCigAvg').textContent = range.isSingleDay
           ? formatRupees(cigCost) + ' total'
           : formatRupees(cigCost) + ' · ' + (cigAvg % 1 === 0 ? cigAvg : cigAvg.toFixed(1)) + '/day';
+
+        document.getElementById('statBiscuitTotal').textContent = biscuitTotal;
+        document.getElementById('statBiscuitAvg').textContent =
+          bigBiscuitCount + ' big · ' + smallBiscuitCount + ' small · ' + formatRupees(biscuitCost);
 
         renderChart(filtered, range);
         renderLists(filtered);
@@ -767,6 +852,8 @@
       document.getElementById('logFullTeaBtn').addEventListener('click', () => addEntry('full_tea'));
       document.getElementById('logSingleTeaBtn').addEventListener('click', () => addEntry('single_tea'));
       document.getElementById('logCigBtn').addEventListener('click', () => addEntry('cig'));
+      document.getElementById('logBigBiscuitBtn').addEventListener('click', () => addEntry('big_biscuit'));
+      document.getElementById('logSmallBiscuitBtn').addEventListener('click', () => addEntry('small_biscuit'));
 
       document.getElementById('toastUndoBtn').addEventListener('click', () => {
         if (lastAddedId) {
