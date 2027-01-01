@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tea &amp; Cigarette Tracker</title>
+  <meta name="description" content="Simple daily tracker for tea and cigarette counts with timestamps and date range filters.">
+  <meta name="theme-color" content="#b45309">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Tea &amp; Cig">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23b45309'/%3E%3Ctext x='64' y='84' font-size='64' text-anchor='middle'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23b45309'/%3E%3Ctext x='64' y='84' font-size='64' text-anchor='middle'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tea%20%26%20Cigarette%20Tracker%22%2C%22short_name%22%3A%22Tea%20%26%20Cig%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8f6f2%22%2C%22theme_color%22%3A%22%23b45309%22%7D">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f6f4ef;
+      color: #1c1917;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tap-btn {
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .tap-btn:active {
+      transform: scale(0.95);
+    }
+    @keyframes popIn {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    .pop-num {
+      animation: popIn 0.25s ease-out;
+    }
+    .filter-scroll {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .filter-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .modal-backdrop {
+      background: rgba(28, 25, 23, 0.45);
+      backdrop-filter: blur(2px);
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.relative{position:relative}.inset-0{inset:0px}.bottom-4{bottom:1rem}.left-1\/2{left:50%}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-1{margin-top:0.25rem;margin-bottom:0.25rem}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2\.5{margin-top:0.625rem}.mt-3{margin-top:0.75rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-52{height:13rem}.max-h-80{max-height:20rem}.min-h-\[168px\]{min-height:168px}.min-h-screen{min-height:100vh}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-full{width:100%}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-stone-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(245 245 244 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-sm{border-radius:0.125rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-0{border-width:0px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-amber-200\/70{border-color:rgb(253 230 138 / 0.7)}.border-red-200{--tw-border-opacity:1;border-color:rgb(254 202 202 / var(--tw-border-opacity, 1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.border-stone-200\/80{border-color:rgb(231 229 228 / 0.8)}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209 / var(--tw-border-opacity, 1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6 / var(--tw-border-opacity, 1))}.border-stone-900{--tw-border-opacity:1;border-color:rgb(28 25 23 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/70{background-color:rgb(255 251 235 / 0.7)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.bg-stone-50{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.bg-stone-700{--tw-bg-opacity:1;background-color:rgb(68 64 60 / var(--tw-bg-opacity, 1))}.bg-stone-900{--tw-bg-opacity:1;background-color:rgb(28 25 23 / var(--tw-bg-opacity, 1))}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/20{background-color:rgb(255 255 255 / 0.2)}.bg-amber-50\/40{background-color:rgb(255 251 235 / 0.4)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-stone-700{--tw-gradient-from:#44403c var(--tw-gradient-from-position);--tw-gradient-to:rgb(68 64 60 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-amber-700{--tw-gradient-to:#b45309 var(--tw-gradient-to-position)}.to-stone-900{--tw-gradient-to:#1c1917 var(--tw-gradient-to-position)}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-8{padding:2rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-1{padding-bottom:0.25rem}.pb-24{padding-bottom:6rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.text-stone-300{--tw-text-opacity:1;color:rgb(214 211 209 / var(--tw-text-opacity, 1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108 / var(--tw-text-opacity, 1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78 / var(--tw-text-opacity, 1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36 / var(--tw-text-opacity, 1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-stone-400{--tw-text-opacity:1;color:rgb(168 162 158 / var(--tw-text-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-amber-900\/15{--tw-shadow-color:rgb(120 53 15 / 0.15);--tw-shadow:var(--tw-shadow-colored)}.shadow-stone-900\/20{--tw-shadow-color:rgb(28 25 23 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-amber-700:hover{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.hover\:bg-red-100:hover{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-100:hover{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-50:hover{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-800:hover{--tw-bg-opacity:1;background-color:rgb(41 37 36 / var(--tw-bg-opacity, 1))}.hover\:text-amber-300:hover{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.hover\:text-stone-700:hover{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:items-center{align-items:center}}</style></head>
+<body class="min-h-screen pb-24">
+  <div class="max-w-lg mx-auto px-4 pt-4">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between mb-4">
+      <div>
+        <h1 class="text-xl font-extrabold tracking-tight text-stone-900">Tea &amp; Cigarette</h1>
+        <p id="todayDateLabel" class="text-xs font-medium text-stone-500 mt-0.5">Friday 1 January</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="openInstallBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-stone-200 text-xs font-semibold text-stone-700 shadow-sm hover:bg-stone-50 active:scale-95 transition">
+          <svg class="w-3.5 h-3.5 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 18h16"></path></svg>
+          Add to Home
+        </button>
+        <button id="openDataBtn" type="button" aria-label="Backup and settings" class="p-2 rounded-full bg-white border border-stone-200 text-stone-600 shadow-sm hover:bg-stone-50 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Tap Buttons -->
+    <section class="grid grid-cols-2 gap-3 mb-5">
+      <button id="logTeaBtn" type="button" class="tap-btn flex flex-col items-center justify-between rounded-3xl p-5 bg-gradient-to-br from-amber-500 to-amber-700 text-white shadow-lg shadow-amber-900/15 min-h-[168px]">
+        <div class="flex items-center justify-between w-full">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-100">Tea</span>
+          <span class="text-xs font-semibold bg-white/20 px-2 py-0.5 rounded-full">+1</span>
+        </div>
+        <div class="my-1 flex flex-col items-center">
+          <span class="text-4xl leading-none mb-2" aria-hidden="true">☕</span>
+          <span id="todayTeaCount" class="text-4xl font-extrabold leading-none">0</span>
+        </div>
+        <span id="lastTeaTime" class="text-[11px] font-medium text-amber-100 truncate max-w-full">Tap to log today</span>
+      </button>
+
+      <button id="logCigBtn" type="button" class="tap-btn flex flex-col items-center justify-between rounded-3xl p-5 bg-gradient-to-br from-stone-700 to-stone-900 text-white shadow-lg shadow-stone-900/20 min-h-[168px]">
+        <div class="flex items-center justify-between w-full">
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-300">Cigarette</span>
+          <span class="text-xs font-semibold bg-white/15 px-2 py-0.5 rounded-full">+1</span>
+        </div>
+        <div class="my-1 flex flex-col items-center">
+          <span class="text-4xl leading-none mb-2" aria-hidden="true">🚬</span>
+          <span id="todayCigCount" class="text-4xl font-extrabold leading-none">0</span>
+        </div>
+        <span id="lastCigTime" class="text-[11px] font-medium text-stone-300 truncate max-w-full">Tap to log today</span>
+      </button>
+    </section>
+
+    <!-- Date Range Filter Pills -->
+    <section class="mb-4">
+      <div id="filterBar" class="filter-scroll flex items-center gap-2 overflow-x-auto pb-1">
+        <button type="button" data-filter="today" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-stone-900 text-white border-stone-900 shadow-sm">Today</button>
+        <button type="button" data-filter="week" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-600 border-stone-200 hover:bg-stone-50">This Week</button>
+        <button type="button" data-filter="month" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-600 border-stone-200 hover:bg-stone-50">This Month</button>
+        <button type="button" data-filter="last7" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-600 border-stone-200 hover:bg-stone-50">Last 7 Days</button>
+        <button type="button" data-filter="last30" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-600 border-stone-200 hover:bg-stone-50">Last 30 Days</button>
+        <button type="button" data-filter="last60" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-600 border-stone-200 hover:bg-stone-50">Last 60 Days</button>
+        <button type="button" data-filter="last90" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-600 border-stone-200 hover:bg-stone-50">Last 90 Days</button>
+        <button type="button" data-filter="all" class="filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-600 border-stone-200 hover:bg-stone-50">All Time</button>
+      </div>
+      <!-- Specific Day Navigator (shown on Today/Per Day) -->
+      <div id="dayNavRow" class="mt-2.5 flex items-center justify-between bg-white border border-stone-200 rounded-2xl px-3 py-2">
+        <button id="prevDayBtn" type="button" class="p-1.5 rounded-xl hover:bg-stone-100 text-stone-600 active:scale-95 transition" aria-label="Previous day">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <input id="datePickerInput" type="date" class="text-xs font-semibold text-stone-800 bg-transparent border-0 focus:outline-none cursor-pointer" aria-label="Pick a date">
+          <span id="selectedDayBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Today</span>
+        </div>
+        <button id="nextDayBtn" type="button" class="p-1.5 rounded-xl hover:bg-stone-100 text-stone-600 active:scale-95 transition" aria-label="Next day">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Summary KPIs for Selected Filter -->
+    <section class="grid grid-cols-2 gap-3 mb-4">
+      <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-semibold text-stone-500">Teas</span>
+          <span id="rangeLabelTea" class="text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Today</span>
+        </div>
+        <p id="statTeaTotal" class="text-3xl font-extrabold text-stone-900">0</p>
+        <p id="statTeaAvg" class="text-xs text-stone-500 mt-1">Today's total</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-semibold text-stone-500">Cigarettes</span>
+          <span id="rangeLabelCig" class="text-[11px] font-medium text-stone-700 bg-stone-100 px-2 py-0.5 rounded-full">Today</span>
+        </div>
+        <p id="statCigTotal" class="text-3xl font-extrabold text-stone-900">0</p>
+        <p id="statCigAvg" class="text-xs text-stone-500 mt-1">Today's total</p>
+      </div>
+    </section>
+
+    <!-- Chart Card -->
+    <section class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm mb-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="chartTitle" class="text-sm font-bold text-stone-800">Activity by Time of Day (Today)</h2>
+        <div class="flex items-center gap-3 text-[11px] font-semibold text-stone-500">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-600 inline-block"></span>Tea</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-stone-700 inline-block"></span>Cigarette</span>
+        </div>
+      </div>
+      <div class="relative h-52 w-full">
+        <canvas id="trendChart" width="1077" height="618" style="display: block; box-sizing: border-box; height: 208px; width: 362px;"></canvas>
+      </div>
+    </section>
+
+    <!-- View Tabs: Daily Summary vs Time Log -->
+    <section class="bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden">
+      <div class="grid grid-cols-2 border-b border-stone-200">
+        <button id="tabDailyBtn" type="button" class="py-3 text-xs font-bold text-center border-b-2 border-amber-600 text-amber-700 bg-amber-50/40 transition">Daily Breakdown</button>
+        <button id="tabLogBtn" type="button" class="py-3 text-xs font-bold text-center border-b-2 border-transparent text-stone-500 hover:text-stone-700 transition">Time Log</button>
+      </div>
+      <div id="dailyListContainer" class="divide-y divide-stone-100 max-h-80 overflow-y-auto"><div class="p-8 text-center text-xs text-stone-400">No entries recorded for this period yet.<br>Tap Tea or Cigarette above to log one.</div></div>
+      <div id="timeLogContainer" class="hidden divide-y divide-stone-100 max-h-80 overflow-y-auto"><div class="p-8 text-center text-xs text-stone-400">No entries recorded for this period yet.<br>Tap Tea or Cigarette above to log one.</div></div>
+    </section>
+  </div>
+
+  <!-- Undo Toast -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden items-center gap-3 px-4 py-2.5 rounded-full bg-stone-900 text-white text-xs font-semibold shadow-xl">
+    <span id="toastText">Logged</span>
+    <button id="toastUndoBtn" type="button" class="text-amber-400 hover:text-amber-300 font-bold uppercase tracking-wide">Undo</button>
+  </div>
+
+  <!-- Add to Home Screen Modal -->
+  <div id="installModal" class="fixed inset-0 z-50 items-end sm:items-center justify-center modal-backdrop p-4 flex">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-stone-900">Add Shortcut to Your Phone</h3>
+        <button id="closeInstallBtn" type="button" class="p-1.5 rounded-full hover:bg-stone-100 text-stone-500" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <p class="text-xs text-stone-600 mb-3 leading-relaxed">
+        Your counts are saved right in your browser. To keep this app one tap away on your home screen:
+      </p>
+      <div class="space-y-2.5 text-xs text-stone-700 mb-4">
+        <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70">
+          <p class="font-bold text-stone-900 mb-1">Android (Chrome)</p>
+          <p>Open the hosted link in Chrome, tap the <strong>three dots (⋮)</strong> at the top right, then tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200/80">
+          <p class="font-bold text-stone-900 mb-1">iPhone (Safari)</p>
+          <p>Open the hosted link in Safari, tap the <strong>Share</strong> icon at the bottom, scroll down, and tap <strong>Add to Home Screen</strong>.</p>
+        </div>
+      </div>
+      <p class="text-[11px] text-stone-500 leading-relaxed mb-3">
+        Tip: Upload this downloaded HTML file to a free static host (like <strong>Netlify Drop</strong> or <strong>GitHub Pages</strong>) to get a permanent link you can pin cleanly and access anytime.
+      </p>
+      <button id="downloadHtmlBtn" type="button" class="w-full py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+        Download This App (.html)
+      </button>
+    </div>
+  </div>
+
+  <!-- Data / Backup Modal -->
+  <div id="dataModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-stone-900">Your Data</h3>
+        <button id="closeDataBtn" type="button" class="p-1.5 rounded-full hover:bg-stone-100 text-stone-500" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <p class="text-xs text-stone-500 mb-4 leading-relaxed">
+        Everything is stored locally on this device. Export a backup before switching phones or clearing browser history.
+      </p>
+      <div class="space-y-2.5">
+        <button id="exportCsvBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold transition">
+          Export as CSV (Excel / Sheets)
+        </button>
+        <button id="exportJsonBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold transition">
+          Export Backup (.json)
+        </button>
+        <label class="block w-full py-2.5 px-4 rounded-2xl border border-stone-300 hover:bg-stone-50 text-stone-800 text-xs font-bold text-center cursor-pointer transition">
+          Import Backup (.json)
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden">
+        </label>
+        <div class="pt-2 border-t border-stone-200">
+          <button id="clearDataBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition">
+            Clear All Records
+          </button>
+        </div>
+      </div>
+      <!-- Inline Confirm Clear -->
+      <div id="confirmClearBox" class="hidden mt-3 p-3 rounded-2xl bg-red-50 border border-red-200">
+        <p class="text-xs font-semibold text-red-800 mb-2">Delete all saved tea and cigarette logs?</p>
+        <div class="flex gap-2">
+          <button id="cancelClearBtn" type="button" class="flex-1 py-2 rounded-xl bg-white border border-stone-200 text-xs font-semibold text-stone-700">Cancel</button>
+          <button id="confirmClearBtn" type="button" class="flex-1 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Yes, Delete</button>
+        </div>
+      </div>
+      <p id="dataFeedback" class="hidden mt-3 text-center text-xs font-semibold text-emerald-700"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'tea_cig_tracker_logs_v1';
+      let logs = [];
+      let activeFilter = 'today';
+      let activeTab = 'daily';
+      let selectedDateStr = toLocalDateKey(new Date());
+      let lastAddedId = null;
+      let toastTimer = null;
+      let trendChart = null;
+
+      function loadLogs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              logs = parsed.filter(e => e && (e.type === 'tea' || e.type === 'cig') && typeof e.ts === 'number');
+            }
+          }
+        } catch (err) {
+          logs = [];
+        }
+      }
+
+      function saveLogs() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+        } catch (err) {
+          // Storage unavailable inside restricted preview
+        }
+      }
+
+      function pad(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function toLocalDateKey(dateObj) {
+        return dateObj.getFullYear() + '-' + pad(dateObj.getMonth() + 1) + '-' + pad(dateObj.getDate());
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatTime(ts) {
+        return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function formatDateDisplay(key) {
+        const d = parseDateKey(key);
+        const todayKey = toLocalDateKey(new Date());
+        const yest = new Date();
+        yest.setDate(yest.getDate() - 1);
+        if (key === todayKey) return 'Today, ' + d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        if (key === toLocalDateKey(yest)) return 'Yesterday, ' + d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function formatShortDate(key) {
+        const d = parseDateKey(key);
+        return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      }
+
+      function startOfDay(dateObj) {
+        return new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), 0, 0, 0, 0);
+      }
+
+      function getFilterRange() {
+        const now = new Date();
+        const todayStart = startOfDay(now);
+        const todayEnd = new Date(todayStart.getTime() + 86400000 - 1);
+
+        if (activeFilter === 'today') {
+          const s = startOfDay(parseDateKey(selectedDateStr));
+          const e = new Date(s.getTime() + 86400000 - 1);
+          const isToday = selectedDateStr === toLocalDateKey(now);
+          return {
+            start: s.getTime(),
+            end: e.getTime(),
+            days: 1,
+            label: isToday ? 'Today' : formatShortDate(selectedDateStr),
+            isSingleDay: true
+          };
+        }
+        if (activeFilter === 'week') {
+          const day = now.getDay(); // 0=Sun
+          const diffToMon = (day + 6) % 7;
+          const s = new Date(todayStart);
+          s.setDate(s.getDate() - diffToMon);
+          const daysElapsed = diffToMon + 1;
+          return { start: s.getTime(), end: todayEnd.getTime(), days: daysElapsed, label: 'This Week', isSingleDay: false };
+        }
+        if (activeFilter === 'month') {
+          const s = new Date(now.getFullYear(), now.getMonth(), 1);
+          const daysElapsed = now.getDate();
+          return { start: s.getTime(), end: todayEnd.getTime(), days: daysElapsed, label: 'This Month', isSingleDay: false };
+        }
+        if (activeFilter === 'last7' || activeFilter === 'last30' || activeFilter === 'last60' || activeFilter === 'last90') {
+          const count = Number(activeFilter.replace('last', ''));
+          const s = new Date(todayStart);
+          s.setDate(s.getDate() - (count - 1));
+          return { start: s.getTime(), end: todayEnd.getTime(), days: count, label: 'Last ' + count + 'd', isSingleDay: false };
+        }
+        // All time
+        if (logs.length === 0) {
+          return { start: todayStart.getTime(), end: todayEnd.getTime(), days: 1, label: 'All Time', isSingleDay: false };
+        }
+        const minTs = Math.min(...logs.map(l => l.ts));
+        const minDay = startOfDay(new Date(minTs));
+        const daySpan = Math.max(1, Math.round((todayStart.getTime() - minDay.getTime()) / 86400000) + 1);
+        return { start: minDay.getTime(), end: todayEnd.getTime(), days: daySpan, label: 'All Time', isSingleDay: false };
+      }
+
+      function addEntry(type) {
+        const now = Date.now();
+        const entry = {
+          id: now.toString(36) + Math.random().toString(36).slice(2, 7),
+          type: type,
+          ts: now
+        };
+        logs.push(entry);
+        lastAddedId = entry.id;
+        saveLogs();
+
+        // Jump date picker to today if viewing another day on "today" filter
+        if (activeFilter === 'today') {
+          selectedDateStr = toLocalDateKey(new Date());
+        }
+
+        const numEl = document.getElementById(type === 'tea' ? 'todayTeaCount' : 'todayCigCount');
+        numEl.classList.remove('pop-num');
+        void numEl.offsetWidth;
+        numEl.classList.add('pop-num');
+
+        renderAll();
+        showToast((type === 'tea' ? 'Tea' : 'Cigarette') + ' logged at ' + formatTime(now), true);
+      }
+
+      function deleteEntry(id) {
+        logs = logs.filter(e => e.id !== id);
+        if (lastAddedId === id) lastAddedId = null;
+        saveLogs();
+        renderAll();
+      }
+
+      function showToast(message, canUndo) {
+        const toast = document.getElementById('toast');
+        const text = document.getElementById('toastText');
+        const undoBtn = document.getElementById('toastUndoBtn');
+        text.textContent = message;
+        undoBtn.style.display = canUndo ? 'inline-block' : 'none';
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 3800);
+      }
+
+      function renderTodayButtons() {
+        const now = new Date();
+        const todayKey = toLocalDateKey(now);
+        document.getElementById('todayDateLabel').textContent = now.toLocaleDateString([], {
+          weekday: 'long', month: 'long', day: 'numeric'
+        });
+
+        const todayTeas = logs.filter(e => e.type === 'tea' && toLocalDateKey(new Date(e.ts)) === todayKey);
+        const todayCigs = logs.filter(e => e.type === 'cig' && toLocalDateKey(new Date(e.ts)) === todayKey);
+
+        document.getElementById('todayTeaCount').textContent = todayTeas.length;
+        document.getElementById('todayCigCount').textContent = todayCigs.length;
+
+        const lastTea = todayTeas.length ? Math.max(...todayTeas.map(e => e.ts)) : null;
+        const lastCig = todayCigs.length ? Math.max(...todayCigs.map(e => e.ts)) : null;
+
+        document.getElementById('lastTeaTime').textContent = lastTea ? 'Last at ' + formatTime(lastTea) : 'Tap to log today';
+        document.getElementById('lastCigTime').textContent = lastCig ? 'Last at ' + formatTime(lastCig) : 'Tap to log today';
+      }
+
+      function renderFilterStyles() {
+        document.querySelectorAll('.filter-pill').forEach(btn => {
+          const isActive = btn.dataset.filter === activeFilter;
+          btn.className = 'filter-pill whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ' +
+            (isActive
+              ? 'bg-stone-900 text-white border-stone-900 shadow-sm'
+              : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50');
+        });
+
+        const dayNav = document.getElementById('dayNavRow');
+        if (activeFilter === 'today') {
+          dayNav.classList.remove('hidden');
+          document.getElementById('datePickerInput').value = selectedDateStr;
+          const isToday = selectedDateStr === toLocalDateKey(new Date());
+          document.getElementById('selectedDayBadge').classList.toggle('hidden', !isToday);
+        } else {
+          dayNav.classList.add('hidden');
+        }
+      }
+
+      function renderTabs() {
+        const dailyBtn = document.getElementById('tabDailyBtn');
+        const logBtn = document.getElementById('tabLogBtn');
+        const dailyBox = document.getElementById('dailyListContainer');
+        const logBox = document.getElementById('timeLogContainer');
+
+        if (activeTab === 'daily') {
+          dailyBtn.className = 'py-3 text-xs font-bold text-center border-b-2 border-amber-600 text-amber-700 bg-amber-50/40 transition';
+          logBtn.className = 'py-3 text-xs font-bold text-center border-b-2 border-transparent text-stone-500 hover:text-stone-700 transition';
+          dailyBox.classList.remove('hidden');
+          logBox.classList.add('hidden');
+        } else {
+          logBtn.className = 'py-3 text-xs font-bold text-center border-b-2 border-amber-600 text-amber-700 bg-amber-50/40 transition';
+          dailyBtn.className = 'py-3 text-xs font-bold text-center border-b-2 border-transparent text-stone-500 hover:text-stone-700 transition';
+          logBox.classList.remove('hidden');
+          dailyBox.classList.add('hidden');
+        }
+      }
+
+      function renderChart(filtered, range) {
+        const canvas = document.getElementById('trendChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        const ctx = canvas.getContext('2d');
+        const titleEl = document.getElementById('chartTitle');
+
+        let labels = [];
+        let teaSeries = [];
+        let cigSeries = [];
+
+        if (range.isSingleDay) {
+          titleEl.textContent = 'Activity by Time of Day (' + range.label + ')';
+          const buckets = [
+            { label: '12a-4a', min: 0, max: 3 },
+            { label: '4a-8a', min: 4, max: 7 },
+            { label: '8a-12p', min: 8, max: 11 },
+            { label: '12p-4p', min: 12, max: 15 },
+            { label: '4p-8p', min: 16, max: 19 },
+            { label: '8p-12a', min: 20, max: 23 }
+          ];
+          labels = buckets.map(b => b.label);
+          teaSeries = buckets.map(() => 0);
+          cigSeries = buckets.map(() => 0);
+          filtered.forEach(e => {
+            const hr = new Date(e.ts).getHours();
+            const idx = Math.floor(hr / 4);
+            if (e.type === 'tea') teaSeries[idx]++;
+            else cigSeries[idx]++;
+          });
+        } else {
+          titleEl.textContent = 'Daily Trend (' + range.label + ')';
+          const byDay = {};
+          const startDate = startOfDay(new Date(range.start));
+          const endDate = startOfDay(new Date(range.end));
+          const totalDays = Math.round((endDate.getTime() - startDate.getTime()) / 86400000) + 1;
+          const maxBars = Math.min(totalDays, 90);
+          const cursor = new Date(endDate);
+          cursor.setDate(cursor.getDate() - (maxBars - 1));
+
+          const keys = [];
+          for (let i = 0; i < maxBars; i++) {
+            const k = toLocalDateKey(cursor);
+            keys.push(k);
+            byDay[k] = { tea: 0, cig: 0 };
+            cursor.setDate(cursor.getDate() + 1);
+          }
+
+          filtered.forEach(e => {
+            const k = toLocalDateKey(new Date(e.ts));
+            if (byDay[k]) {
+              byDay[k][e.type]++;
+            }
+          });
+
+          labels = keys.map(k => {
+            const d = parseDateKey(k);
+            return maxBars <= 14
+              ? d.toLocaleDateString([], { weekday: 'short', day: 'numeric' })
+              : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+          });
+          teaSeries = keys.map(k => byDay[k].tea);
+          cigSeries = keys.map(k => byDay[k].cig);
+        }
+
+        if (trendChart) {
+          trendChart.destroy();
+        }
+
+        trendChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'Tea',
+                data: teaSeries,
+                backgroundColor: '#d97706',
+                borderRadius: 5,
+                maxBarThickness: 22
+              },
+              {
+                label: 'Cigarette',
+                data: cigSeries,
+                backgroundColor: '#44403c',
+                borderRadius: 5,
+                maxBarThickness: 22
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#1c1917',
+                padding: 10,
+                cornerRadius: 10
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: {
+                  color: '#78716c',
+                  font: { size: 10, family: 'Inter, sans-serif' },
+                  maxRotation: 0,
+                  autoSkip: true,
+                  maxTicksLimit: 8
+                }
+              },
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  stepSize: 1,
+                  precision: 0,
+                  color: '#78716c',
+                  font: { size: 10, family: 'Inter, sans-serif' }
+                },
+                grid: { color: '#f5f5f4' }
+              }
+            }
+          }
+        });
+      }
+
+      function renderLists(filtered) {
+        const dailyBox = document.getElementById('dailyListContainer');
+        const logBox = document.getElementById('timeLogContainer');
+
+        if (filtered.length === 0) {
+          const emptyHtml = '<div class="p-8 text-center text-xs text-stone-400">No entries recorded for this period yet.<br>Tap Tea or Cigarette above to log one.</div>';
+          dailyBox.innerHTML = emptyHtml;
+          logBox.innerHTML = emptyHtml;
+          return;
+        }
+
+        // Daily summary grouped descending
+        const grouped = {};
+        filtered.forEach(e => {
+          const k = toLocalDateKey(new Date(e.ts));
+          if (!grouped[k]) grouped[k] = { tea: 0, cig: 0 };
+          grouped[k][e.type]++;
+        });
+
+        const sortedDays = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+        dailyBox.innerHTML = sortedDays.map(k => {
+          const g = grouped[k];
+          return `
+            <div class="flex items-center justify-between px-4 py-3 hover:bg-stone-50/60">
+              <div>
+                <p class="text-xs font-bold text-stone-800">${formatDateDisplay(k)}</p>
+                <p class="text-[11px] text-stone-400">${g.tea + g.cig} total</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold">☕ ${g.tea}</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-100 text-stone-800 text-xs font-bold">🚬 ${g.cig}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Individual time log descending
+        const sortedLogs = [...filtered].sort((a, b) => b.ts - a.ts);
+        logBox.innerHTML = sortedLogs.map(e => {
+          const dKey = toLocalDateKey(new Date(e.ts));
+          const isTea = e.type === 'tea';
+          return `
+            <div class="flex items-center justify-between px-4 py-2.5 hover:bg-stone-50/60">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm ${isTea ? 'bg-amber-100' : 'bg-stone-200'}">${isTea ? '☕' : '🚬'}</span>
+                <div>
+                  <p class="text-xs font-bold text-stone-800">${isTea ? 'Tea' : 'Cigarette'}</p>
+                  <p class="text-[11px] text-stone-500">${formatTime(e.ts)} · ${formatShortDate(dKey)}</p>
+                </div>
+              </div>
+              <button type="button" data-delete-id="${e.id}" class="delete-entry-btn p-2 rounded-xl text-stone-400 hover:text-red-600 hover:bg-red-50 transition" aria-label="Delete entry">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m2 0H7m3-3h4a1 1 0 011 1v2H9V5a1 1 0 011-1z"/></svg>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        logBox.querySelectorAll('.delete-entry-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            deleteEntry(btn.dataset.deleteId);
+            showToast('Entry removed', false);
+          });
+        });
+      }
+
+      function renderAll() {
+        renderTodayButtons();
+        renderFilterStyles();
+        renderTabs();
+
+        const range = getFilterRange();
+        const filtered = logs.filter(e => e.ts >= range.start && e.ts <= range.end);
+        const teaTotal = filtered.filter(e => e.type === 'tea').length;
+        const cigTotal = filtered.filter(e => e.type === 'cig').length;
+        const teaAvg = range.days > 0 ? (teaTotal / range.days) : 0;
+        const cigAvg = range.days > 0 ? (cigTotal / range.days) : 0;
+
+        document.getElementById('rangeLabelTea').textContent = range.label;
+        document.getElementById('rangeLabelCig').textContent = range.label;
+        document.getElementById('statTeaTotal').textContent = teaTotal;
+        document.getElementById('statCigTotal').textContent = cigTotal;
+        const singleLabel = range.label === 'Today' ? "Today's total" : 'Total on ' + range.label;
+        document.getElementById('statTeaAvg').textContent = range.isSingleDay
+          ? singleLabel
+          : (teaAvg % 1 === 0 ? teaAvg : teaAvg.toFixed(1)) + ' / day avg';
+        document.getElementById('statCigAvg').textContent = range.isSingleDay
+          ? singleLabel
+          : (cigAvg % 1 === 0 ? cigAvg : cigAvg.toFixed(1)) + ' / day avg';
+
+        renderChart(filtered, range);
+        renderLists(filtered);
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function showDataFeedback(msg, isErr) {
+        const el = document.getElementById('dataFeedback');
+        el.textContent = msg;
+        el.className = 'mt-3 text-center text-xs font-semibold ' + (isErr ? 'text-red-600' : 'text-emerald-700');
+        el.classList.remove('hidden');
+        setTimeout(() => el.classList.add('hidden'), 3500);
+      }
+
+      // Wire events
+      document.getElementById('logTeaBtn').addEventListener('click', () => addEntry('tea'));
+      document.getElementById('logCigBtn').addEventListener('click', () => addEntry('cig'));
+
+      document.getElementById('toastUndoBtn').addEventListener('click', () => {
+        if (lastAddedId) {
+          deleteEntry(lastAddedId);
+          document.getElementById('toast').classList.add('hidden');
+          document.getElementById('toast').classList.remove('flex');
+        }
+      });
+
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          if (activeFilter === 'today') {
+            selectedDateStr = toLocalDateKey(new Date());
+          }
+          renderAll();
+        });
+      });
+
+      document.getElementById('prevDayBtn').addEventListener('click', () => {
+        const d = parseDateKey(selectedDateStr);
+        d.setDate(d.getDate() - 1);
+        selectedDateStr = toLocalDateKey(d);
+        renderAll();
+      });
+
+      document.getElementById('nextDayBtn').addEventListener('click', () => {
+        const d = parseDateKey(selectedDateStr);
+        d.setDate(d.getDate() + 1);
+        selectedDateStr = toLocalDateKey(d);
+        renderAll();
+      });
+
+      document.getElementById('datePickerInput').addEventListener('change', (e) => {
+        if (e.target.value) {
+          selectedDateStr = e.target.value;
+          renderAll();
+        }
+      });
+
+      document.getElementById('tabDailyBtn').addEventListener('click', () => {
+        activeTab = 'daily';
+        renderTabs();
+      });
+
+      document.getElementById('tabLogBtn').addEventListener('click', () => {
+        activeTab = 'log';
+        renderTabs();
+      });
+
+      // Modals
+      const installModal = document.getElementById('installModal');
+      document.getElementById('openInstallBtn').addEventListener('click', () => {
+        installModal.classList.remove('hidden');
+        installModal.classList.add('flex');
+      });
+      document.getElementById('closeInstallBtn').addEventListener('click', () => {
+        installModal.classList.add('hidden');
+        installModal.classList.remove('flex');
+      });
+      installModal.addEventListener('click', (e) => {
+        if (e.target === installModal) {
+          installModal.classList.add('hidden');
+          installModal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadFile('tea-cigarette-tracker.html', html, 'text/html;charset=utf-8');
+      });
+
+      const dataModal = document.getElementById('dataModal');
+      const confirmClearBox = document.getElementById('confirmClearBox');
+      document.getElementById('openDataBtn').addEventListener('click', () => {
+        confirmClearBox.classList.add('hidden');
+        dataModal.classList.remove('hidden');
+        dataModal.classList.add('flex');
+      });
+      document.getElementById('closeDataBtn').addEventListener('click', () => {
+        dataModal.classList.add('hidden');
+        dataModal.classList.remove('flex');
+      });
+      dataModal.addEventListener('click', (e) => {
+        if (e.target === dataModal) {
+          dataModal.classList.add('hidden');
+          dataModal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        if (logs.length === 0) {
+          showDataFeedback('No records to export yet.', true);
+          return;
+        }
+        const rows = [['Date', 'Time', 'Type', 'Timestamp_ISO']];
+        [...logs].sort((a, b) => a.ts - b.ts).forEach(e => {
+          const d = new Date(e.ts);
+          rows.push([
+            toLocalDateKey(d),
+            formatTime(e.ts),
+            e.type === 'tea' ? 'Tea' : 'Cigarette',
+            d.toISOString()
+          ]);
+        });
+        const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+        downloadFile('tea-cigarette-log.csv', csv, 'text/csv;charset=utf-8');
+        showDataFeedback('CSV exported!', false);
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        downloadFile('tea-cigarette-backup.json', JSON.stringify(logs, null, 2), 'application/json');
+        showDataFeedback('Backup downloaded!', false);
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!Array.isArray(parsed)) throw new Error('Invalid format');
+            const valid = parsed.filter(item => item && (item.type === 'tea' || item.type === 'cig') && typeof item.ts === 'number');
+            const existingIds = new Set(logs.map(l => l.id));
+            let added = 0;
+            valid.forEach(item => {
+              const id = item.id || (item.ts.toString(36) + Math.random().toString(36).slice(2, 6));
+              if (!existingIds.has(id)) {
+                logs.push({ id, type: item.type, ts: item.ts });
+                existingIds.add(id);
+                added++;
+              }
+            });
+            saveLogs();
+            renderAll();
+            showDataFeedback('Imported ' + added + ' new record(s).', false);
+          } catch (err) {
+            showDataFeedback('Could not read that backup file.', true);
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('clearDataBtn').addEventListener('click', () => {
+        confirmClearBox.classList.remove('hidden');
+      });
+      document.getElementById('cancelClearBtn').addEventListener('click', () => {
+        confirmClearBox.classList.add('hidden');
+      });
+      document.getElementById('confirmClearBtn').addEventListener('click', () => {
+        logs = [];
+        lastAddedId = null;
+        saveLogs();
+        confirmClearBox.classList.add('hidden');
+        renderAll();
+        showDataFeedback('All records deleted.', false);
+      });
+
+      // Init
+      loadLogs();
+      renderAll();
+    })();
+  </script>
+
+</body></html>
